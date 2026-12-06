@@ -75,6 +75,16 @@ isolated_combinations_to_test += [
 ]
 isolated_combinations_to_test += [("wemos_d1_mini", "rgb_single", "rgb_single(r0, D6, D5, D0, true);")]
 
+# KinCony KC868-A16 specific device tests
+isolated_combinations_to_test += [
+    ("kincony_a16", "kc868_relay", "kc868_relay(relays);"),
+    (
+        "kincony_a16",
+        "ac_rms",
+        "ac_rms(curr, KC868_MUX_OUT, KC868_MUX_S0, KC868_MUX_S1, KC868_MUX_S2, KC868_MUX_S3);",
+    ),
+]
+
 # Deployment test
 gateway_host = "iotgateway"
 default_username = "iot"
