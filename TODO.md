@@ -376,6 +376,12 @@ and one-real-laptop validation waiting periods.
 
 ## P3: documentation and cleanup
 
+- [ ] **Migrate all reStructuredText to Markdown.** Convert `doc/**/*.rst`,
+      `examples/**/README.rst`, and the documentation tooling (`doc/conf.py`,
+      Makefile, link targets, man-page generation) to Markdown, for example
+      MkDocs or MyST. Keep anchors, command links, code blocks, and the
+      `node_help` example parser working; update template, build commands,
+      CI, and `AGENTS.md` in the same change.
 - [ ] **Migrate `doc/node_help/` pages to `TEMPLATE.rst`.** Normalize pages
       when touched: command title, Syntax block, description, Topics,
       Parameters, one example per cpp code-block under Examples, Wiring and
