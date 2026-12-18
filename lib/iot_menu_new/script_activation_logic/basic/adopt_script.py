@@ -1,11 +1,13 @@
 import subprocess
 from pathlib import Path
 
+from script_paths import bin_script
+
 
 def run_adopt_scan(path: Path) -> list[str]:
     """Run the deploy/adopt scripts and return the parsed list of nodes."""
-    dongle = Path(__file__).parent.parent.parent.parent / "bin/dongle"
-    scan = Path(__file__).parent.parent.parent.parent / "bin/scan"
+    dongle = bin_script("dongle")
+    scan = bin_script("scan")
     result = subprocess.run(
             [str(dongle), str(scan)],
             capture_output=True,
@@ -28,5 +30,5 @@ def adopt_node(selection: str):
     """Run the actual 'adopt' command for the given node."""
     print(f"You are about to adopt the node {selection}")
     # here you can place the same shell_command_in_path logic
-    adopt = Path(__file__).parent.parent.parent/"adopt"
+    adopt = bin_script("adopt")
     subprocess.run([str(adopt), selection])

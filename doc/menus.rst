@@ -80,7 +80,10 @@ Start it with ``iot menu textual`` (or plain ``iot menu``). It provides:
 
 - Deploy and adopt screens, with streamed output.
 - WiFi system credentials and OpenWRT router setup.
-- System and node folder creation, pre-flash, initialize serial, and upgrade.
+- New node, new folder (including nested relative paths), and new system
+  creation. New system asks for a name, refuses inside an existing system
+  folder, and opens the system.conf generator after creating the folder.
+- Pre-flash, initialize serial, and upgrade.
 - MQTT listen and publish consoles.
 - The web starter log viewer.
 - The AP configurator, embedded.
@@ -95,21 +98,31 @@ The menu accepts single-key shortcuts, like the classic menu; the key is shown
 in parentheses on each button. The basic menu keeps deploy, new folder, MQTT,
 and exit; the other actions are under Advanced.
 
-- Basic: ``D`` deploy, ``N`` new folder, ``V`` advanced, ``M`` MQTT,
-  ``X`` exit.
+- Basic: ``D`` deploy, ``N`` new node, ``F`` new folder, ``V`` advanced,
+  ``M`` MQTT, ``X`` exit.
 - Advanced: ``A`` adopt, ``C`` WiFi setup, ``W`` web starter,
   ``G`` AP configurator, ``J`` classic menu, ``P`` pre-flash,
-  ``I`` initialize serial, ``U`` upgrade, ``Y`` new system, ``S`` shell,
-  ``O`` shutdown, ``B``/``X`` back.
+  ``I`` initialize serial, ``U`` upgrade, ``Y`` new system,
+  ``E`` external editor, ``S`` shell, ``O`` shutdown, ``B``/``X`` back.
 - WiFi: ``W`` system.conf credentials, ``R`` OpenWRT setup, ``U`` update
   OpenWRT credentials, ``P`` Pi gateway WiFi, ``B``/``X`` back.
 - MQTT: ``L`` listen, ``P`` publish, ``B``/``X`` back.
 
-``E`` opens the selected file in an external editor; ``Enter`` uses the
-built-in editor.
+``Enter`` or clicking a file uses the built-in editor. ``E`` opens the
+selected file in an external editor; the external editor button is in the
+Advanced menu.
 
 Editing files
 ~~~~~~~~~~~~~
+
+The built-in editor adds context helpers on ``F2`` or the helper button:
+
+- ``setup.cpp``: insert an example from the command reference
+  (``doc/node_help/commands.rst`` and its linked pages).
+- ``node.conf``: choose a board from the PlatformIO environments in
+  ``lib/node_types/esp/platformio.ini``.
+- ``system.conf``: open the system.conf generator (the WiFi credentials
+  screen) instead of editing the generated block by hand.
 
 ``iot edit <file>`` (and ``E`` in the menu) opens a file with ``$EDITOR`` when
 set, otherwise the first of ``fresh``, ``micro``, ``nano``. The TUI suspends

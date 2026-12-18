@@ -69,13 +69,14 @@ self.SCREENS: dict                                # Screen factory registry
 - **Role**: Right-panel menus. Single-key shortcuts press the matching button;
   Back returns to the previous menu.
 
-Basic (`basic_menu.py`): Deploy (D), Create New Folder (N), Advanced (V),
-MQTT (M), Exit (X).
+Basic (`basic_menu.py`): Deploy (D), New Node (N), New Folder (F),
+Advanced (V), MQTT (M), Exit (X).
 
 Advanced (`advanced_menu.py`): Adopt (A), Wifi Network Setup (C),
 Web starter (W), AP Configurator (G), Classic (Node.js) menu (J),
-Pre-Flash Wemos (P), Initialize Serial (I), Upgrade (U), Create New System (Y),
-Shell Escape (S), Shutdown/Poweroff (O), Back (B).
+Pre-Flash Wemos (P), Initialize Serial (I), Upgrade (U), New System (Y),
+Edit with External Editor (E), Shell Escape (S), Shutdown/Poweroff (O),
+Back (B).
 
 Submenus: WiFi (`wifi_menu.py`: W/R/U/P, Back) and MQTT (`mqtt_menu.py`:
 L/P, Back).
@@ -92,6 +93,8 @@ Each screen corresponds to a major workflow and invokes script logic:
 | AdoptScreen | `screens/basic/adopt_screen.py` | `bin/adopt` | `script_activation_logic/basic/adopt_script.py` |
 | WifiSetupSystemconf | `screens/wifi_setup/wifi_setup_system_conf_screen.py` | `bin/setup_systemconf` | `script_activation_logic/wifi/wifi_setup_systemconf_script.py` |
 | OpenwrtSetup | `screens/wifi_setup/open_wrt_setup_screen.py` | `bin/wifi_openwrt_setup` | `script_activation_logic/wifi/open_wrt_setup_script.py` |
+| NewNode | `screens/advanced/new_node_screen.py` | `bin/create_node_template` | `script_activation_logic/basic/new_node_script.py` |
+| NewFolder | `screens/advanced/new_folder_screen.py` | Python `Path.mkdir(parents=True)` | - |
 | SystemTemplate | `screens/advanced/system_template_screen.py` | `bin/create_system_template` | `script_activation_logic/advanced/create_system_logic.py` |
 | WebStarter | `screens/basic/web_starter_screen.py` | `bin/web_starter` | Managed by app.py |
 | APConfigurator | `screens/basic/ap_configurator_screen.py` | N/A | `lib/ap_configurator/*` |

@@ -5,36 +5,49 @@ cat << EOF
 Syntax: create_system_template [name]
 
 Create a new iot system template under iot-systems.
-If name is  not given, it is called system_template else the given name.
+If name is not given, it is called system_template.
 EOF
 exit 1
 fi
 
-[ "$IOTEMPOWER_ACTIVE" = "yes" ] || { echo "IoTempower not active, aborting." 1>&2;exit 1; }
+[ "$IOTEMPOWER_ACTIVE" = "yes" ] || { echo "IoTempower not active, aborting." 1>&2; exit 1; }
 
-# Check if we are in the iot-systems folder or a subfolder
-while [[ "$(basename "$PWD")" != "iot-systems" ]]; do
-    if [[ "$PWD" == "/" ]]; then
+name="${1:-system_template}"
+case "$name" in
+    ""|"."|".."|*/*|*\\*)
+        echo "Invalid system folder name: $name" 1>&2
+        exit 1
+        ;;
+esac
+
+# Refuse to create a system inside an already existing system tree.
+check="$PWD"
+while [[ "$check" != "/" ]]; do
+    if [[ -e "$check/system.conf" ]]; then
+        echo "Already inside a system folder ($check), aborting." 1>&2
+        exit 1
+    fi
+    check="$(dirname "$check")"
+done
+
+# Find the surrounding iot-systems folder.
+dir="$PWD"
+while [[ "$(basename "$dir")" != "iot-systems" ]]; do
+    if [[ "$dir" == "/" ]]; then
         echo "Not inside iot-systems folder, aborting." 1>&2
         exit 1
     fi
-    cd ..
-    if [[ "$(basename "$PWD")" == "iot-systems" ]]; then
-        break
-    fi
+    dir="$(dirname "$dir")"
 done
 
-name="system_template"
-if [[ "$1" ]]; then
-    name="$1"
-    echo "Trying to create new iot system with name $name."
-else
-    echo "Trying to create new iot system with name $name. Remember to rename later."
+target="$dir/$name"
+if [[ -e "$target" ]]; then
+    echo "Folder $target (or a file with that name) already exists, please rename first." 1>&2
+    exit 1
 fi
 
-if [[ -e "$name" ]]; then
-    echo "Folder $name (or a file with that name) already exists, please rename first."
-    exit 1
+if cp -a "$IOTEMPOWER_ROOT/lib/system_template" "$target"; then
+    echo "Successfully created $target."
 else
-    cp -a "$IOTEMPOWER_ROOT/lib/system_template" "$name" && echo "Successfully created."
+    exit 1
 fi

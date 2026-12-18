@@ -7,10 +7,9 @@ starting a TUI; the Textual menu uses the same definitions through
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Callable
 
-BIN = Path(__file__).resolve().parents[2] / "bin"
+from script_paths import BIN
 
 
 def _bash(name: str, *args) -> list[str]:
@@ -38,11 +37,23 @@ def _adopt(opts) -> tuple[list[str], str | None]:
 
 
 def _new_node(opts) -> tuple[list[str], str | None]:
-    return _bash("create_node_template"), None
+    name = opts.get("name")
+    command = _bash("create_node_template")
+    if name:
+        command.append(str(name))
+    return command, None
+
+
+def _new_folder(opts) -> tuple[list[str], str | None]:
+    return ["mkdir", "-p", str(opts.get("name") or "")], None
 
 
 def _new_system(opts) -> tuple[list[str], str | None]:
-    return _bash("create_system_template"), None
+    name = opts.get("name")
+    command = _bash("create_system_template")
+    if name:
+        command.append(str(name))
+    return command, None
 
 
 def _pre_flash(opts) -> tuple[list[str], str | None]:
@@ -110,8 +121,9 @@ ACTIONS: dict[str, Action] = {
     "deploy": Action("deploy", "Deploy from the current path", (), _deploy),
     "compile": Action("compile", "Compile without uploading", (), _compile),
     "adopt": Action("adopt", "Adopt a node (scan, or --node / --port)", ("node", "port"), _adopt),
-    "new-node": Action("new-node", "Create a new node folder", (), _new_node),
-    "new-system": Action("new-system", "Create a new system folder", (), _new_system),
+    "new-node": Action("new-node", "Create a new node folder", ("name",), _new_node),
+    "new-folder": Action("new-folder", "Create a plain folder or relative path", ("name",), _new_folder),
+    "new-system": Action("new-system", "Create a new system folder", ("name",), _new_system),
     "pre-flash": Action("pre-flash", "Pre-flash a Wemos D1 Mini", (), _pre_flash),
     "initialize": Action("initialize", "Initialize a locally connected node over serial", (), _initialize),
     "upgrade": Action("upgrade", "Upgrade IoTempower", (), _upgrade),

@@ -1,32 +1,51 @@
-from textual.widgets import  Button, Input
-from textual.screen import Screen
-from textual.app import ComposeResult
-from pathlib import Path
-from messages.deploy_success_message import DeploySuccess
-from messages.deploy_failed_message import DeployFailed
-from messages.refresh_screen import Refresh
-from textual import on
-from script_activation_logic.basic.new_node_script import deploy_script
-from threading import Thread
-from screens.status.loading_screen import LoadingScreen
-class NewFolder(Screen):
-    def __init__(self, start_path: str = None, **kwargs):
-            super().__init__(**kwargs)
-            self.current_path = Path(start_path or Path.cwd())
-    def compose(self) -> ComposeResult:
-        yield Input(placeholder="Input the new Node name:", id="name", value="new-node")
-        yield Button("Submit", id="submit_folder_name")
-        yield Button("No, go back", id="pop")
-    @on(Button.Pressed, "#submit_folder_name")
-    def folder_creating(self)-> None:
-        name=self.query_one("#name", Input).value
-        self.app.push_screen(LoadingScreen())
-        def task():
-                answer = deploy_script(self.current_path, name)
-                if answer[1] !="":
-                     self.post_message(DeployFailed(answer[1], answer[2]))
-                else:
-                    self.post_message(DeploySuccess(answer[0]))
-                    self.post_message(Refresh())
+from __future__ import annotations
 
-        Thread(target=task, daemon=True).start()
+from pathlib import Path
+
+from textual import on
+from textual.app import ComposeResult
+from textual.screen import Screen
+from textual.widgets import Button, Input, Label, Static
+
+from messages.refresh_screen import Refresh
+
+
+class NewFolder(Screen):
+    """Create a plain folder, including nested relative paths."""
+
+    def __init__(self, start_path: str | Path | None = None, **kwargs):
+        super().__init__(**kwargs)
+        self.current_path = Path(start_path or Path.cwd())
+
+    def compose(self) -> ComposeResult:
+        yield Label(f"Create a folder in {self.current_path}")
+        yield Input(
+            placeholder="Folder name or relative path (for example sensors/outside)",
+            id="name",
+        )
+        yield Button("Create Folder", id="create_folder")
+        yield Static("", id="create_status")
+        yield Button("Go back", id="pop")
+
+    @on(Button.Pressed, "#create_folder")
+    def create_folder(self) -> None:
+        status = self.query_one("#create_status", Static)
+        raw = self.query_one("#name", Input).value.strip()
+        if not raw:
+            status.update("[red]Enter a folder name.[/red]")
+            return
+        relative = Path(raw)
+        if relative.is_absolute() or ".." in relative.parts:
+            status.update("[red]Use a relative path inside the current folder.[/red]")
+            return
+        target = self.current_path / relative
+        try:
+            target.mkdir(parents=True)
+        except FileExistsError:
+            status.update(f"[red]Folder already exists: {target}[/red]")
+            return
+        except OSError as error:
+            status.update(f"[red]Could not create folder: {error}[/red]")
+            return
+        status.update(f"[green]Created folder {target}.[/green]")
+        self.post_message(Refresh())

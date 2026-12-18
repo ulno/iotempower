@@ -21,7 +21,7 @@ from pathlib import Path
 
 from actions import ACTIONS
 
-OPTION_FIELDS = ("ssid", "password", "gateway", "mqtt", "node", "port", "topic", "message")
+OPTION_FIELDS = ("ssid", "password", "gateway", "mqtt", "node", "port", "topic", "message", "name")
 
 
 def _mask(value: str, password: str) -> str:
@@ -46,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port")
     parser.add_argument("--topic")
     parser.add_argument("--message")
+    parser.add_argument("--name")
     parser.add_argument("--run", action="store_true", help="execute (default: dry run)")
     parser.add_argument("--force", action="store_true", help="allow destructive actions with --run")
     parser.add_argument("--timeout", type=float, default=120.0, help="execution timeout in seconds")

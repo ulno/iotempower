@@ -27,6 +27,7 @@ from textual.widgets import DirectoryTree, Header, Footer, Static, Button
 from screens.status.sucess_screen import Success
 from screens.basic.deploy_screen import DeployScreen
 from screens.advanced.new_folder_screen import NewFolder
+from screens.advanced.new_node_screen import NewNode
 from screens.basic.adopt_screen import AdoptScreen
 from screens.wifi_setup.wifi_setup_system_conf_screen import WifiSetupSystemconf
 from screens.wifi_setup.open_wrt_setup_screen import OpenwrtSetup
@@ -73,7 +74,7 @@ class IotMenu(App[None]):
     BINDINGS = [
         Binding("enter", "noop", "Expand or navigate directory", show=False),  # handled in on_key
         Binding("backspace", "up", "Go up", show=True),
-        Binding("e", "edit_external", "Edit", show=True),
+        Binding("e", "edit_external", "Edit externally", show=True),
     ]
 
     # Single-key shortcuts, like the classic Node.js menu. A key maps to a
@@ -81,7 +82,8 @@ class IotMenu(App[None]):
     MENU_SHORTCUTS = {
         "basic": {
             "d": "deploy",
-            "n": "folder",
+            "n": "new_node",
+            "f": "new_folder",
             "v": "advanced",
             "m": "mqtt_menu",
             "x": "exit",
@@ -95,7 +97,7 @@ class IotMenu(App[None]):
             "p": "wemos",
             "i": "initialize",
             "u": "upgrade",
-            "y": "new_system_template",
+            "y": "new_system",
             "s": "shell_escape",
             "o": "shutdown",
             "b": "back",
@@ -140,13 +142,14 @@ class IotMenu(App[None]):
         self.SCREENS = {
             "deploy": lambda: DeployScreen(self.current_path),
             "adopt": lambda: AdoptScreen(self.current_path),
-            "folder": lambda: NewFolder(self.current_path),
+            "new_node": lambda: NewNode(self.current_path),
+            "new_folder": lambda: NewFolder(self.current_path),
+            "new_system": lambda: SystemTemplate(self.current_path),
             "wifi_conf": lambda: WifiSetupSystemconf(False, self.current_path),
             "openwrt": lambda: OpenwrtSetup(self.current_path),
             "wemos": lambda: WemosPre(),
             "shell_escape": lambda: ShellScreen(self.current_path),
             "initialize": lambda: InitializeSerial(self.current_path),
-            "new_system_template": lambda: SystemTemplate(self.current_path),
             "upgrade": lambda: UpgradeIot(),
             "web_starter": lambda: WebStarter(),
             "mqtt_menu": lambda: MqttMenu(),
@@ -289,11 +292,15 @@ class IotMenu(App[None]):
         self.pop_screen()
         self.push_screen(Failed(error.error, error.code))
 
-    @on(Button.Pressed, "#deploy,#adopt,#folder,#wifi_conf,#openwrt,#wemos,#initialize,#new_system_template,#upgrade,#web_starter,#ap_configurator,#shell_escape,#mqtt_listen,#mqtt_publish,#shutdown,#wifi_update,#wifi_gateway")
+    @on(Button.Pressed, "#deploy,#adopt,#new_node,#new_folder,#new_system,#wifi_conf,#openwrt,#wemos,#initialize,#upgrade,#web_starter,#ap_configurator,#shell_escape,#mqtt_listen,#mqtt_publish,#shutdown,#wifi_update,#wifi_gateway")
     def action_deployment_screen(self, event: Button.Pressed) -> None:
         screen_factory = self.SCREENS.get(event.button.id)
         if screen_factory:
             self.push_screen(screen_factory())
+
+    @on(Button.Pressed, "#edit_external")
+    def edit_external_button(self) -> None:
+        self.action_edit_external()
 
     def show_menu(self, name: str) -> None:
         menu_panel = self.query_one("#menu_panel")
@@ -384,7 +391,7 @@ class IotMenu(App[None]):
                     self._load_path(path)
                 event.stop()
             else:
-                self.push_screen(FileEditorScreen(path))
+                self._open_file(path)
                 event.stop()
             return
 
@@ -420,6 +427,18 @@ class IotMenu(App[None]):
             os.system(shlex.join(["iot_edit", str(path)]))
         self._load_path(self.current_path)
 
+    def _open_file(self, path: Path) -> None:
+        """Open the internal editor, or the generator for system.conf."""
+        if path.name == "system.conf":
+            self.push_screen(WifiSetupSystemconf(False, path.parent))
+        else:
+            self.push_screen(FileEditorScreen(path))
+
+    def open_system_generator(self, path: Path) -> None:
+        """Navigate to a new system and open its system.conf generator."""
+        self._load_path(path)
+        self.push_screen(WifiSetupSystemconf(False, path))
+
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         # The edit action only applies on the main screen.
         if action == "edit_external" and len(self.screen_stack) > 1:
@@ -428,7 +447,7 @@ class IotMenu(App[None]):
 
     @on(DirectoryTree.FileSelected)
     def file_selected(self, event: DirectoryTree.FileSelected) -> None:
-        self.push_screen(FileEditorScreen(Path(event.path)))
+        self._open_file(Path(event.path))
 
     @on(DirectoryTree.DirectorySelected)
     def directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:

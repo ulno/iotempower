@@ -1,6 +1,7 @@
-from textual.widgets import  Button
+from textual.widgets import Button
 from textual.containers import VerticalScroll
 from textual.app import ComposeResult
+
 
 class AdvancedMenu(VerticalScroll):
     def compose(self) -> ComposeResult:
@@ -12,7 +13,8 @@ class AdvancedMenu(VerticalScroll):
         yield Button("Pre-Flash Wemos D1 Mini (P)", id="wemos")
         yield Button("Initialize Serial (I)", id="initialize")
         yield Button("Upgrade (U)", id="upgrade")
-        yield Button("Create New System (Y)", id="new_system_template")
-        yield Button("Shell Escape (S)" ,id="shell_escape")
+        yield Button("New System (Y)", id="new_system")
+        yield Button("Edit with External Editor (E)", id="edit_external")
+        yield Button("Shell Escape (S)", id="shell_escape")
         yield Button("Shutdown/Poweroff (O)", id="shutdown")
         yield Button("Back (B)", id="back")

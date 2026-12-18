@@ -1,8 +1,11 @@
 import subprocess
 from pathlib import Path
 
+from script_paths import bin_script
+
+
 def router_ip(path: Path):
-    script = Path(__file__).parent.parent.parent.parent / "bin/check_router_ip"  # takes the 'deploy' script two levels up from this file
+    script = bin_script("check_router_ip")
     # All inputs in order
     inputs = [ "yes"]
 
