@@ -376,6 +376,11 @@ and one-real-laptop validation waiting periods.
 
 ## P3: documentation and cleanup
 
+- [ ] **Migrate `doc/node_help/` pages to `TEMPLATE.rst`.** Normalize pages
+      when touched: command title, Syntax block, description, Topics,
+      Parameters, one example per cpp code-block under Examples, Wiring and
+      Notes; move obsolete or legacy examples to a Legacy section. Done when
+      the editor helper picks up every example cleanly.
 - [ ] **Finish the I2S audio docs.** The new pages cover syntax, topics, and
       commands. Add wiring photos and a WAV format note (sample rate, bit
       depth, channels).

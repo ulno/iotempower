@@ -16,10 +16,24 @@ from script_activation_logic.advanced import create_system_logic
 
 
 def test_command_examples_come_from_command_reference():
-    examples = dict(editor_helpers.command_examples(ROOT))
-    assert len(examples) > 30
-    assert "input(" in examples["input"]
-    assert "hcsr04(" in examples["hcsr04"]
+    examples = editor_helpers.command_examples(ROOT)
+    by_name: dict[str, list[str]] = {}
+    for name, snippet in examples:
+        by_name.setdefault(name, []).append(snippet)
+    assert len(examples) > 100
+    assert any("input(" in snippet for snippet in by_name["input"])
+    assert any("hcsr04(" in snippet for snippet in by_name["hcsr04"])
+
+    rgb = by_name["rgb_strip"]
+    assert len(rgb) >= 2
+    assert all("rgb_strip_bus(" in snippet for snippet in rgb)
+    assert not any("rgb_strip(strip2" in snippet for snippet in rgb)
+    assert not any("obsolete" in snippet.lower() for snippet in rgb)
+
+    assert len(by_name["display"]) == 3
+    assert len(by_name["vl53l0x"]) == 4
+    assert len(by_name["tof_distance"]) == 4
+    assert "dht(ht01, D1);" in by_name["temperature"][0]
 
 
 def test_available_boards_come_from_platformio_envs():

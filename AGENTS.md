@@ -176,7 +176,8 @@ reason when a toolchain or hardware is missing.
    returns `true` to publish the current value and `false` to skip it.
 2. Add a section to `lib/node_types/esp/devices.ini`:
    `aliases`, `filename`, `class`, `depends`, and library fields if needed.
-3. Add `doc/node_help/<name>.rst` and an entry in
+3. Add `doc/node_help/<name>.rst` following
+   `doc/node_help/TEMPLATE.rst`, and an entry in
    `doc/node_help/commands.rst`.
 4. Add an example under `examples/` and a combination to `tests/conf_data.py`.
 5. Run the compilation tests.

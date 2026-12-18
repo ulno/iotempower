@@ -72,9 +72,10 @@ Alphabetic list
 - `sleep_mgr <sleep_mgr.rst>`_
 - `soil_7in1 <soil_7in1.rst>`_
 - `temperature <temperature.rst>`_
+- `tof_distance <tof_distance.rst>`_
 - `transmission <transmission.rst>`_
 - `tsl2561 <tsl2561.rst>`_
 - `ultra_sonic_distance <ultra_sonic_distance.rst>`_
-- `Time of Flight (TOF) Laser distance sensor <vl53l0x.rst>`_
 - `virtual <virtual.rst>`_
+- `vl53l0x <tof_distance.rst>`_
 - `wifi <wifi.rst>`_

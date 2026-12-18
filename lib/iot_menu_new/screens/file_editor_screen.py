@@ -19,7 +19,6 @@ class FileEditorScreen(Screen):
     BINDINGS = [
         Binding("escape", "cancel_editor", "Cancel"),
         Binding("ctrl+s", "save_file", "Save"),
-        Binding("f2", "editor_helper", "Helper"),
         Binding("question_mark", "show_help", "Help"),
     ]
 
@@ -42,11 +41,11 @@ class FileEditorScreen(Screen):
 
     def _helper_label(self) -> str:
         if self.helper_kind == "commands":
-            return "Example (F2)"
+            return "Example"
         if self.helper_kind == "boards":
-            return "Board (F2)"
+            return "Board"
         if self.helper_kind == "system":
-            return "Generator (F2)"
+            return "Generator"
         return ""
 
     def compose(self) -> ComposeResult:

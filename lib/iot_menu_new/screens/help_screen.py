@@ -18,7 +18,7 @@ HELP_TEXT = """Menu
   Y new system, E external editor, S shell, O shutdown, B/X back
 
 Built-in editor
-- F2 or helper button: command example (setup.cpp), board picker
+- Helper button: command example (setup.cpp), board picker
   (node.conf), system.conf generator (system.conf)
 - Ctrl+S or Save: write changes
 - Revert: discard edits and reload the saved file

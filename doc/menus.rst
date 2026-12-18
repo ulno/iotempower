@@ -116,7 +116,7 @@ The Textual command palette (``Ctrl+P``) is disabled.
 Editing files
 ~~~~~~~~~~~~~
 
-The built-in editor adds context helpers on ``F2`` or the helper button:
+The built-in editor adds context helpers on its helper button:
 
 - ``setup.cpp``: insert an example from the command reference
   (``doc/node_help/commands.rst`` and its linked pages).
