@@ -325,6 +325,42 @@ and one-real-laptop validation waiting periods.
       ~1m. Files: `lib/node_types/esp/src/dev_distance_hcsr04.*`,
       `doc/node_help/hcsr04.rst`.
 
+## P2: Fresh editor and clangd LSP evaluation
+
+Evaluate making Fresh the default terminal editor for the system management flow
+and generating clangd context for `setup.cpp`. Fresh has native LSP support with
+built-in C/C++ clangd setup (diagnostics, completion, hover, go-to-definition,
+code actions), runs on Linux/macOS/Windows, and already sits first in the
+`iot_edit` fallback order after `$EDITOR`; the installer does not install it
+yet.
+
+The main technical gap is that `setup.cpp` is a fragment included through the
+generated `build/src/setup.h`, and device macros come from generated
+`devices_generated.h` (`command_checker.py`). Without generated clangd metadata
+the editor will report unknown device macros and missing includes. The flow
+needs generated `compile_flags.txt` or `compile_commands.json` / `.clangd`
+config in the node/build context and the correct working directory.
+
+- [ ] **Prototype Fresh + clangd on a node.** Install Fresh and clangd on a
+      test host, generate a compile database or `.clangd` config from the
+      prepared build tree, and verify diagnostics, completion, hover, and
+      go-to-definition for device macros and `IN(...)` in `setup.cpp`. Check
+      Linux, Windows/WSL, and macOS.
+- [ ] **Decide installer and default policy.** Evaluate installing Fresh and
+      clangd as optional convenience/LSP components in `iot_install`, making
+      `iot_edit` prefer Fresh when available, and whether the menu External
+      flow should open Fresh by default. Estimate package size, Windows and WSL
+      support, and Termux fallback.
+- [ ] **Replace internal-editor helpers before retiring it.** The internal
+      editor currently provides command/example insertion, board picker,
+      system.conf generator routing, and web/browser fallback. Prove equivalent
+      flows with Fresh (snippets/templates, generated `node.conf`, menu
+      actions) or keep the internal editor for browser/no-LSP environments.
+- [ ] **Decide whether to retire the internal editor.** Retire only if Fresh +
+      LSP is proven better for students on supported terminals and the browser
+      menu still has a fallback. Rough effort: prototype and build metadata
+      1-2 days; installer/flows 1-2 days; cross-platform check 1 day.
+
 ## P2: Dongle, adoption, and displays on M5Stack
 
 - [ ] **Dongle and adoption on M5Stack built-in screens.** Make
