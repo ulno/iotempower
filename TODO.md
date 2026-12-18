@@ -35,6 +35,26 @@ M5 boards.
       release or use the new LEDC API on pioarduino boards. Done when both
       compile on `m5nanoc6` and `esp32_c6_devkitm_1`.
 
+## P1: secure communication (urgent)
+
+- [ ] **Reevaluate encryption/TLS code and open security PRs on master.**
+      Audit the existing `MQTT_USE_TLS` implementation
+      (`doc/mqtt-with-tls.rst`, `lib/node_types/esp/src/main.cpp`, broker
+      scripts `bin/mqtt_*`, `bin/mqtt_generate_certificates`) and the
+      advertised encryption/libhydrogen work, plus all open PRs on master
+      touching TLS, encryption, certificates, credentials, adoption, and
+      OTA keys. Decide what is supported and tested for:
+      - encrypted and authenticated communication inside an IoTempower
+        network (local broker, node-to-node paths, and payload encryption if
+        kept),
+      - cloud-based MQTT over TLS from devices (CA and hostname validation,
+        client certificates, certificate provisioning and rotation, memory
+        limits on ESP8266 and ESP32).
+      Record a threat model, defaults, provisioning/rotation flow, and test
+      matrix; merge, close, or defer each PR explicitly. Done when local and
+      cloud TLS MQTT have a tested, documented path and the FAQ/TLS docs
+      match the code. Related: ADR-003.
+
 ## P1: open upstream bugs
 
 - [ ] **#241 analog filter and precision crash.** `.filter_time_average` and
@@ -54,6 +74,18 @@ M5 boards.
 - [ ] **#105 Termux install cleanup.** glibc and compilation on a phone.
       [#105](https://github.com/iotempire/iotempower/issues/105).
       Lower priority unless a course depends on Termux.
+
+## P2: reverse (pull) OTA updates
+
+- [ ] **Let devices pull signed firmware updates instead of receiving push
+      OTA.** Add a device-side update check over MQTT or a specific HTTP
+      endpoint, verify a signed manifest/firmware and version, then apply
+      it. This lets sleeping devices update on wake and removes the inbound
+      firewall/port-forwarding problems for Windows and other hosts. Define
+      update manifest and delivery (MQTT payload limits vs HTTP download,
+      TLS), signature and anti-rollback checks, per-node targeting,
+      retry/rollback, and how nodes report installed versions. Keep push
+      OTA as fallback until proven. Lower priority than secure communication.
 
 ## P2: M5StickS3 follow-ups from the merge review
 
