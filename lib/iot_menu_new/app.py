@@ -40,6 +40,7 @@ from screens.advanced.upgrade_screen import UpgradeIot
 from screens.basic.web_starter_screen import WebStarter
 from screens.action_screen import ActionScreen
 from screens.file_editor_screen import FileEditorScreen
+from screens.help_screen import HelpScreen
 from screens.advanced.shell_esc import ShellScreen
 from screens.mqtt.mqtt_listen_screen import MqttListenScreen
 from screens.mqtt.mqtt_publish_screen import MqttPublishScreen
@@ -70,11 +71,13 @@ class IotMenu(App[None]):
     - Backspace to go up
     """
     CSS_PATH = "tcss/iot_menu.tcss"
+    ENABLE_COMMAND_PALETTE = False
 
     BINDINGS = [
         Binding("enter", "noop", "Expand or navigate directory", show=False),  # handled in on_key
         Binding("backspace", "up", "Go up", show=True),
         Binding("e", "edit_external", "Edit externally", show=True),
+        Binding("question_mark", "show_help", "Help", show=True),
     ]
 
     # Single-key shortcuts, like the classic Node.js menu. A key maps to a
@@ -159,6 +162,7 @@ class IotMenu(App[None]):
             "shutdown": lambda: ActionScreen("shutdown", self.current_path),
             "wifi_update": lambda: ActionScreen("wifi-update", self.current_path),
             "wifi_gateway": lambda: ActionScreen("wifi-gateway", self.current_path),
+            "help": lambda: HelpScreen("menu"),
         }
 
     # ---------------------------
@@ -292,7 +296,7 @@ class IotMenu(App[None]):
         self.pop_screen()
         self.push_screen(Failed(error.error, error.code))
 
-    @on(Button.Pressed, "#deploy,#adopt,#new_node,#new_folder,#new_system,#wifi_conf,#openwrt,#wemos,#initialize,#upgrade,#web_starter,#ap_configurator,#shell_escape,#mqtt_listen,#mqtt_publish,#shutdown,#wifi_update,#wifi_gateway")
+    @on(Button.Pressed, "#deploy,#adopt,#new_node,#new_folder,#new_system,#wifi_conf,#openwrt,#wemos,#initialize,#upgrade,#web_starter,#ap_configurator,#shell_escape,#mqtt_listen,#mqtt_publish,#shutdown,#wifi_update,#wifi_gateway,#help")
     def action_deployment_screen(self, event: Button.Pressed) -> None:
         screen_factory = self.SCREENS.get(event.button.id)
         if screen_factory:
@@ -438,6 +442,9 @@ class IotMenu(App[None]):
         """Navigate to a new system and open its system.conf generator."""
         self._load_path(path)
         self.push_screen(WifiSetupSystemconf(False, path))
+
+    def action_show_help(self) -> None:
+        self.push_screen(HelpScreen("menu"))
 
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         # The edit action only applies on the main screen.

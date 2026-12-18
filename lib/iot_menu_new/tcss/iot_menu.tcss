@@ -50,6 +50,20 @@ Screen {
         padding: 1;
     }
 
+    #editor_actions {
+        height: 1;
+        min-height: 1;
+    }
+
+    #editor_actions Button {
+        width: auto;
+        min-width: 0;
+        height: 1;
+        min-height: 1;
+        margin: 0 1 0 0;
+        padding: 0 1;
+    }
+
     Button {
         width: 100%;
         height: auto;

@@ -10,4 +10,5 @@ class BasicMenu(VerticalScroll):
         yield Button("New Folder (F)", id="new_folder")
         yield Button("Advanced (V)", id="advanced")
         yield Button("MQTT (M)", id="mqtt_menu")
+        yield Button("Help (?)", id="help")
         yield Button("Exit (X)", id="exit")

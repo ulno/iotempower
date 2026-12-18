@@ -110,7 +110,8 @@ and exit; the other actions are under Advanced.
 
 ``Enter`` or clicking a file uses the built-in editor. ``E`` opens the
 selected file in an external editor; the external editor button is in the
-Advanced menu.
+Advanced menu. ``?`` opens the help screen in the menu and in the editor.
+The Textual command palette (``Ctrl+P``) is disabled.
 
 Editing files
 ~~~~~~~~~~~~~
@@ -123,6 +124,10 @@ The built-in editor adds context helpers on ``F2`` or the helper button:
   ``lib/node_types/esp/platformio.ini``.
 - ``system.conf``: open the system.conf generator (the WiFi credentials
   screen) instead of editing the generated block by hand.
+
+Editor actions are a compact row below the text area: Save (``Ctrl+S``),
+Revert to the saved file, Cancel (discard changes and close), and Help. The
+command buttons are one-line ``compact`` buttons.
 
 ``iot edit <file>`` (and ``E`` in the menu) opens a file with ``$EDITOR`` when
 set, otherwise the first of ``fresh``, ``micro``, ``nano``. The TUI suspends

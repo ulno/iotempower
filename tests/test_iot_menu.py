@@ -154,6 +154,41 @@ def test_file_editor_helpers_and_system_conf_routing(tmp_path):
     asyncio.run(run())
 
 
+def test_editor_revert_cancel_and_help(tmp_path):
+    pytest.importorskip("textual")
+    from app import IotMenu
+    from screens.file_editor_screen import FileEditorScreen
+    from screens.help_screen import HelpScreen
+
+    path = tmp_path / "setup.cpp"
+    path.write_text("// original\n")
+
+    async def run():
+        app = IotMenu(start_path=str(tmp_path))
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            assert app.ENABLE_COMMAND_PALETTE is False
+            await pilot.press("?")
+            await pilot.pause()
+            assert isinstance(app.screen, HelpScreen)
+            await pilot.press("escape")
+            await pilot.pause()
+
+            app.push_screen(FileEditorScreen(path))
+            await pilot.pause()
+            editor = app.screen
+            editor.editor.load_text("// changed\n")
+            editor.revert_file()
+            assert editor.editor.text == "// original\n"
+            editor.editor.load_text("// changed\n")
+            await pilot.press("escape")
+            await pilot.pause()
+            assert path.read_text() == "// original\n"
+            assert not isinstance(app.screen, FileEditorScreen)
+
+    asyncio.run(run())
+
+
 def test_new_folder_new_node_and_new_system_screens(tmp_path, monkeypatch):
     pytest.importorskip("textual")
     from app import IotMenu

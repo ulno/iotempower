@@ -5,19 +5,22 @@ from pathlib import Path
 from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Vertical
+from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Static, TextArea
 
 from editor_helpers import available_boards, command_examples, set_board
 from screens.editor_picker_screen import EditorPickerScreen
+from screens.help_screen import HelpScreen
 from screens.wifi_setup.wifi_setup_system_conf_screen import WifiSetupSystemconf
 
 
 class FileEditorScreen(Screen):
     BINDINGS = [
-        Binding("escape", "close_editor", "Close"),
+        Binding("escape", "cancel_editor", "Cancel"),
+        Binding("ctrl+s", "save_file", "Save"),
         Binding("f2", "editor_helper", "Helper"),
+        Binding("question_mark", "show_help", "Help"),
     ]
 
     def __init__(self, file_path: Path, **kwargs):
@@ -39,11 +42,11 @@ class FileEditorScreen(Screen):
 
     def _helper_label(self) -> str:
         if self.helper_kind == "commands":
-            return "Insert command example (F2)"
+            return "Example (F2)"
         if self.helper_kind == "boards":
-            return "Choose board (F2)"
+            return "Board (F2)"
         if self.helper_kind == "system":
-            return "Open system.conf generator (F2)"
+            return "Generator (F2)"
         return ""
 
     def compose(self) -> ComposeResult:
@@ -52,11 +55,22 @@ class FileEditorScreen(Screen):
         with Vertical():
             yield self.editor
             yield self.status
-            if self.helper_kind is not None:
-                self.helper_button = Button(self._helper_label(), id="editor_helper")
-                yield self.helper_button
-            yield Button("Save", id="save_file")
-            yield Button("Close", id="close_editor")
+            with Horizontal(id="editor_actions"):
+                if self.helper_kind is not None:
+                    self.helper_button = Button(
+                        self._helper_label(),
+                        id="editor_helper",
+                        compact=True,
+                    )
+                    yield self.helper_button
+                yield Button("Save", id="save_file", compact=True)
+                yield Button("Revert", id="revert_file", compact=True)
+                yield Button("Cancel", id="close_editor", compact=True)
+                yield Button(
+                    "Help (?)",
+                    id="editor_help",
+                    compact=True,
+                )
         yield Footer()
 
     def on_mount(self) -> None:
@@ -67,8 +81,7 @@ class FileEditorScreen(Screen):
         except OSError as error:
             self.status.update(f"[red]Could not open file: {error}[/red]")
 
-    @on(Button.Pressed, "#save_file")
-    def save_file(self) -> None:
+    def _save(self) -> None:
         try:
             self.file_path.write_text(
                 self.editor.text,
@@ -79,9 +92,36 @@ class FileEditorScreen(Screen):
         except OSError as error:
             self.status.update(f"[red]Could not save file: {error}[/red]")
 
+    @on(Button.Pressed, "#save_file")
+    def save_file(self) -> None:
+        self._save()
+
+    def action_save_file(self) -> None:
+        self._save()
+
+    @on(Button.Pressed, "#revert_file")
+    def revert_file(self) -> None:
+        try:
+            content = self.file_path.read_text(encoding="utf-8", errors="replace")
+        except OSError as error:
+            self.status.update(f"[red]Could not reload file: {error}[/red]")
+            return
+        self.editor.load_text(content)
+        self.status.update("[yellow]Reverted to saved file.[/yellow]")
+
     @on(Button.Pressed, "#close_editor")
     def close_button(self) -> None:
         self.app.pop_screen()
+
+    def action_cancel_editor(self) -> None:
+        self.app.pop_screen()
+
+    @on(Button.Pressed, "#editor_help")
+    def help_button(self) -> None:
+        self.action_show_help()
+
+    def action_show_help(self) -> None:
+        self.app.push_screen(HelpScreen("editor"))
 
     @on(Button.Pressed, "#editor_helper")
     def helper_button_pressed(self) -> None:
@@ -138,6 +178,3 @@ class FileEditorScreen(Screen):
         system_path = self.file_path.parent
         self.app.pop_screen()
         self.app.push_screen(WifiSetupSystemconf(False, system_path))
-
-    def action_close_editor(self) -> None:
-        self.app.pop_screen()
