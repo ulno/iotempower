@@ -21,6 +21,7 @@ Built-in editor
 - Helper button: command example (setup.cpp), board picker
   (node.conf), system.conf generator (system.conf)
 - Ctrl+S or Save: write changes
+- External (Alt+E): open in $EDITOR, fresh, micro, or nano, then reload
 - Revert: discard edits and reload the saved file
 - Esc or Cancel: close; if changed, choose Save, Discard, or Keep editing
 - Ctrl+Z: undo in the text area

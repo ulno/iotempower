@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import shlex
 from pathlib import Path
 
 from textual import on
@@ -20,6 +22,7 @@ class FileEditorScreen(Screen):
     BINDINGS = [
         Binding("escape", "cancel_editor", "Cancel"),
         Binding("ctrl+s", "save_file", "Save"),
+        Binding("alt+e", "edit_external", "External editor"),
         Binding("question_mark", "show_help", "Help"),
     ]
 
@@ -66,6 +69,7 @@ class FileEditorScreen(Screen):
                     yield self.helper_button
                 yield Button("Save", id="save_file", compact=True)
                 yield Button("Revert", id="revert_file", compact=True)
+                yield Button("External (Alt+E)", id="editor_external", compact=True)
                 yield Button("Cancel", id="close_editor", compact=True)
                 yield Button(
                     "Help (?)",
@@ -106,13 +110,10 @@ class FileEditorScreen(Screen):
             self.status.update(f"[red]Could not save file: {error}[/red]")
             return False
 
-    def request_close(self, next_action=None) -> None:
-        """Close the editor, asking to save or discard dirty changes."""
+    def _with_clean_buffer(self, next_action) -> None:
+        """Run next_action after handling any dirty changes."""
         if not self.is_dirty:
-            if next_action is None:
-                self.app.pop_screen()
-            else:
-                next_action()
+            next_action()
             return
 
         def handle(choice: str | None) -> None:
@@ -122,15 +123,22 @@ class FileEditorScreen(Screen):
             elif choice != "discard":
                 self.editor.focus()
                 return
-            if next_action is None:
-                self.app.pop_screen()
-            else:
-                next_action()
+            next_action()
 
         self.app.push_screen(
             UnsavedChangesScreen(self.file_path),
             callback=handle,
         )
+
+    def request_close(self, next_action=None) -> None:
+        """Close the editor, asking to save or discard dirty changes."""
+        def finish() -> None:
+            if next_action is None:
+                self.app.pop_screen()
+            else:
+                next_action()
+
+        self._with_clean_buffer(finish)
 
     @on(Button.Pressed, "#save_file")
     def save_file(self) -> None:
@@ -150,6 +158,33 @@ class FileEditorScreen(Screen):
 
     def action_cancel_editor(self) -> None:
         self.request_close()
+
+    @on(Button.Pressed, "#editor_external")
+    def external_button(self) -> None:
+        self.action_edit_external()
+
+    def action_edit_external(self) -> None:
+        def edit() -> None:
+            try:
+                with self.app.suspend():
+                    result = os.system(shlex.join(["iot_edit", str(self.file_path)]))
+            except Exception as error:  # e.g. browser or test terminal
+                self.status.update(
+                    f"[red]External editor not available: {error}[/red]"
+                )
+                return
+            if self._load_from_disk():
+                if result != 0:
+                    self.status.update(
+                        f"[yellow]External editor exited with code {result}; "
+                        "reloaded file.[/yellow]"
+                    )
+                else:
+                    self.status.update(
+                        "[green]Reloaded after external edit.[/green]"
+                    )
+
+        self._with_clean_buffer(edit)
 
     @on(Button.Pressed, "#editor_help")
     def help_button(self) -> None:

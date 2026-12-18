@@ -246,6 +246,39 @@ def test_editor_revert_cancel_and_help(tmp_path):
     asyncio.run(run())
 
 
+def test_external_editor_returns_to_internal_editor(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    import contextlib
+
+    from app import IotMenu
+    from screens.file_editor_screen import FileEditorScreen
+    import screens.file_editor_screen as editor_module
+
+    path = tmp_path / "setup.cpp"
+    path.write_text("// original\n")
+
+    async def run():
+        app = IotMenu(start_path=str(tmp_path))
+        monkeypatch.setattr(app, "suspend", lambda: contextlib.nullcontext())
+        monkeypatch.setattr(
+            editor_module.os,
+            "system",
+            lambda _command: path.write_text("// external\n") or 0,
+        )
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            app.push_screen(FileEditorScreen(path))
+            await pilot.pause()
+            editor = app.screen
+            editor.action_edit_external()
+            await pilot.pause()
+            assert app.screen is editor
+            assert editor.editor.text == "// external\n"
+            assert not editor.is_dirty
+
+    asyncio.run(run())
+
+
 def test_new_folder_new_node_and_new_system_screens(tmp_path, monkeypatch):
     pytest.importorskip("textual")
     from app import IotMenu
