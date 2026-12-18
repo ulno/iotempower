@@ -188,16 +188,59 @@ def test_editor_revert_cancel_and_help(tmp_path):
             await pilot.press("escape")
             await pilot.pause()
 
+            from screens.unsaved_changes_screen import UnsavedChangesScreen
+            from textual.widgets import Button
+
             app.push_screen(FileEditorScreen(path))
             await pilot.pause()
             editor = app.screen
             editor.editor.load_text("// changed\n")
             editor.revert_file()
             assert editor.editor.text == "// original\n"
+            assert not editor.is_dirty
+
             editor.editor.load_text("// changed\n")
             await pilot.press("escape")
             await pilot.pause()
+            assert isinstance(app.screen, UnsavedChangesScreen)
+            await pilot.press("escape")
+            await pilot.pause()
+            assert app.screen is editor
+            assert editor.editor.text == "// changed\n"
+
+            await pilot.press("escape")
+            await pilot.pause()
+            prompt = app.screen
+            assert isinstance(prompt, UnsavedChangesScreen)
+            prompt.query_one("#unsaved_discard", Button).press()
+            await pilot.pause()
+            assert not isinstance(app.screen, FileEditorScreen)
             assert path.read_text() == "// original\n"
+
+            app._open_file(path)
+            await pilot.pause()
+            editor = app.screen
+            assert editor.editor.text == "// original\n"
+            editor.editor.load_text("// saved\n")
+            await pilot.press("ctrl+s")
+            await pilot.pause()
+            assert path.read_text() == "// saved\n"
+            assert not editor.is_dirty
+            await pilot.press("escape")
+            await pilot.pause()
+            assert not isinstance(app.screen, FileEditorScreen)
+
+            app._open_file(path)
+            await pilot.pause()
+            editor = app.screen
+            editor.editor.load_text("// prompt saved\n")
+            await pilot.press("escape")
+            await pilot.pause()
+            prompt = app.screen
+            assert isinstance(prompt, UnsavedChangesScreen)
+            prompt.query_one("#unsaved_save", Button).press()
+            await pilot.pause()
+            assert path.read_text() == "// prompt saved\n"
             assert not isinstance(app.screen, FileEditorScreen)
 
     asyncio.run(run())

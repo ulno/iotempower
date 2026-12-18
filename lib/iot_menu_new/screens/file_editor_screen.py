@@ -12,6 +12,7 @@ from textual.widgets import Button, Footer, Header, Static, TextArea
 from editor_helpers import available_boards, command_examples, set_board
 from screens.editor_picker_screen import EditorPickerScreen
 from screens.help_screen import HelpScreen
+from screens.unsaved_changes_screen import UnsavedChangesScreen
 from screens.wifi_setup.wifi_setup_system_conf_screen import WifiSetupSystemconf
 
 
@@ -29,6 +30,7 @@ class FileEditorScreen(Screen):
         self.status = Static("", id="editor_status")
         self.helper_kind = self._helper_kind()
         self.helper_button: Button | None = None
+        self._saved_text = ""
 
     def _helper_kind(self) -> str | None:
         if self.file_path.name == "setup.cpp":
@@ -72,24 +74,63 @@ class FileEditorScreen(Screen):
                 )
         yield Footer()
 
-    def on_mount(self) -> None:
+    @property
+    def is_dirty(self) -> bool:
+        return self.editor.text != self._saved_text
+
+    def _load_from_disk(self) -> bool:
         try:
             content = self.file_path.read_text(encoding="utf-8", errors="replace")
-            self.editor.load_text(content)
-            self.editor.focus()
         except OSError as error:
             self.status.update(f"[red]Could not open file: {error}[/red]")
+            return False
+        self._saved_text = content
+        self.editor.load_text(content)
+        self.editor.focus()
+        return True
 
-    def _save(self) -> None:
+    def on_mount(self) -> None:
+        self._load_from_disk()
+
+    def _save(self) -> bool:
         try:
             self.file_path.write_text(
                 self.editor.text,
                 encoding="utf-8",
                 newline="",
             )
+            self._saved_text = self.editor.text
             self.status.update("[green]Saved[/green]")
+            return True
         except OSError as error:
             self.status.update(f"[red]Could not save file: {error}[/red]")
+            return False
+
+    def request_close(self, next_action=None) -> None:
+        """Close the editor, asking to save or discard dirty changes."""
+        if not self.is_dirty:
+            if next_action is None:
+                self.app.pop_screen()
+            else:
+                next_action()
+            return
+
+        def handle(choice: str | None) -> None:
+            if choice == "save":
+                if not self._save():
+                    return
+            elif choice != "discard":
+                self.editor.focus()
+                return
+            if next_action is None:
+                self.app.pop_screen()
+            else:
+                next_action()
+
+        self.app.push_screen(
+            UnsavedChangesScreen(self.file_path),
+            callback=handle,
+        )
 
     @on(Button.Pressed, "#save_file")
     def save_file(self) -> None:
@@ -100,20 +141,15 @@ class FileEditorScreen(Screen):
 
     @on(Button.Pressed, "#revert_file")
     def revert_file(self) -> None:
-        try:
-            content = self.file_path.read_text(encoding="utf-8", errors="replace")
-        except OSError as error:
-            self.status.update(f"[red]Could not reload file: {error}[/red]")
-            return
-        self.editor.load_text(content)
-        self.status.update("[yellow]Reverted to saved file.[/yellow]")
+        if self._load_from_disk():
+            self.status.update("[yellow]Reverted to saved file.[/yellow]")
 
     @on(Button.Pressed, "#close_editor")
     def close_button(self) -> None:
-        self.app.pop_screen()
+        self.request_close()
 
     def action_cancel_editor(self) -> None:
-        self.app.pop_screen()
+        self.request_close()
 
     @on(Button.Pressed, "#editor_help")
     def help_button(self) -> None:
@@ -175,5 +211,9 @@ class FileEditorScreen(Screen):
 
     def _open_system_generator(self) -> None:
         system_path = self.file_path.parent
-        self.app.pop_screen()
-        self.app.push_screen(WifiSetupSystemconf(False, system_path))
+
+        def leave() -> None:
+            self.app.pop_screen()
+            self.app.push_screen(WifiSetupSystemconf(False, system_path))
+
+        self.request_close(next_action=leave)

@@ -126,8 +126,10 @@ The built-in editor adds context helpers on its helper button:
   screen) instead of editing the generated block by hand.
 
 Editor actions are a compact row below the text area: Save (``Ctrl+S``),
-Revert to the saved file, Cancel (discard changes and close), and Help. The
-command buttons are one-line ``compact`` buttons.
+Revert to the saved file, Cancel, and Help. The command buttons are one-line
+``compact`` buttons. Leaving the editor or quitting the menu with unsaved
+changes opens a Save / Discard / Keep editing prompt. Reopening a file reloads
+it from disk.
 
 ``iot edit <file>`` (and ``E`` in the menu) opens a file with ``$EDITOR`` when
 set, otherwise the first of ``fresh``, ``micro``, ``nano``. The TUI suspends

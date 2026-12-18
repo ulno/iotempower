@@ -22,7 +22,7 @@ Built-in editor
   (node.conf), system.conf generator (system.conf)
 - Ctrl+S or Save: write changes
 - Revert: discard edits and reload the saved file
-- Esc or Cancel: close without saving
+- Esc or Cancel: close; if changed, choose Save, Discard, or Keep editing
 - Ctrl+Z: undo in the text area
 """
 

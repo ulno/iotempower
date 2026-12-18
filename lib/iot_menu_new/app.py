@@ -356,7 +356,22 @@ class IotMenu(App[None]):
 
     @on(Button.Pressed, "#exit")
     async def exit_the_app(self) -> None:
-        # Rakendusest väljumisel peatame backend'i
+        self.request_exit()
+
+    async def action_quit(self) -> None:
+        self.request_exit()
+
+    def request_exit(self) -> None:
+        screen = self.screen
+        if isinstance(screen, FileEditorScreen) and screen.is_dirty:
+            screen.request_close(next_action=self._start_exit)
+        else:
+            self._start_exit()
+
+    def _start_exit(self) -> None:
+        asyncio.create_task(self._finish_exit())
+
+    async def _finish_exit(self) -> None:
         await self.stop_backend()
         self.exit()
 
