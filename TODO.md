@@ -341,6 +341,16 @@ the editor will report unknown device macros and missing includes. The flow
 needs generated `compile_flags.txt` or `compile_commands.json` / `.clangd`
 config in the node/build context and the correct working directory.
 
+Fresh plugins are TypeScript programs running in a sandboxed QuickJS/Deno
+environment. The plugin API exposes `registerCommand`, command palette and
+keybindings, buffer/path inspection, `insertAtCursor`/`insertText`, prompts or
+pickers, and `spawnHostProcess`. A small IoTempower plugin or bundle can
+therefore offer file-type-aware commands like the internal editor helpers.
+Keep one source of truth: have the plugin call a small helper command backed by
+`editor_helpers.py` (for command examples and boards) or consume generated
+JSON, rather than duplicating the docs and `platformio.ini` parsers in
+TypeScript.
+
 - [ ] **Prototype Fresh + clangd on a node.** Install Fresh and clangd on a
       test host, generate a compile database or `.clangd` config from the
       prepared build tree, and verify diagnostics, completion, hover, and
@@ -354,8 +364,16 @@ config in the node/build context and the correct working directory.
 - [ ] **Replace internal-editor helpers before retiring it.** The internal
       editor currently provides command/example insertion, board picker,
       system.conf generator routing, and web/browser fallback. Prove equivalent
-      flows with Fresh (snippets/templates, generated `node.conf`, menu
-      actions) or keep the internal editor for browser/no-LSP environments.
+      flows with a Fresh plugin/bundle, snippets/templates, generated
+      `node.conf`, and menu actions, or keep the internal editor for
+      browser/no-LSP environments.
+- [ ] **Prototype an IoTempower Fresh plugin** (~1-2 days). Register
+      "IoTempower: Insert command example" for `setup.cpp` and
+      "IoTempower: Choose board" for `node.conf`; verify buffer-path detection,
+      insertion, prompt/picker behavior, and `spawnHostProcess`/filesystem
+      access in the sandbox. For `system.conf`, route to the generator or menu
+      flow. Confirm the same works from a packaged bundle and on Linux,
+      Windows/WSL, and macOS.
 - [ ] **Decide whether to retire the internal editor.** Retire only if Fresh +
       LSP is proven better for students on supported terminals and the browser
       menu still has a fallback. Rough effort: prototype and build metadata
