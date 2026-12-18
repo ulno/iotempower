@@ -202,8 +202,47 @@ and one-real-laptop validation waiting periods.
       ~1m. Files: `lib/node_types/esp/src/dev_distance_hcsr04.*`,
       `doc/node_help/hcsr04.rst`.
 
+## P2: Dongle, adoption, and displays on M5Stack
+
+- [ ] **Dongle and adoption on M5Stack built-in screens.** Make
+      `lib/esp_dongle` and the adoption flow work on M5Stack boards (Core
+      Basic/Fire, StickC/Plus/Plus2, StickS3, Atom S3, and other supported
+      models) both as a dongle and as a client waiting to be adopted. Show
+      all adoption information on the built-in display: WiFi/AP name, IP,
+      MQTT server, node name/topic, adoption status and instructions, and
+      errors. Initialize the display before WiFi/adoption and keep the serial
+      console and headless path unchanged.
+- [ ] **Make the I2C OLED screen support generic.** The normal I2C OLED
+      display path is currently embedded and only default/tested on specific
+      platforms such as the Wemos D1 mini. Extract it into a platform-neutral
+      display abstraction and configuration, handle SDA/SCL pins and I2C
+      address per board, and test it across the supported ESP boards. Document
+      supported displays and wiring.
+- [ ] **Add color and pixel support to text displays and evaluate a shared
+      UI/widget layer.** Text displays currently expose text only. Add basic
+      color and pixel/coordinate primitives where the underlying display
+      supports them, then evaluate merging a common UI/widget library that
+      extends across text displays (I2C OLED, M5 LCD/OLED) and LED matrices
+      and strips. Keep `setup.cpp` devices and MQTT commands consistent
+      across targets and avoid one-off drawing code in each driver.
+- [ ] **Add a bridge hook to the dongle/adoption flow.** Keep the
+      dongle/adoption protocol transport-independent and leave an explicit
+      hook for a bridge. Evaluate options before choosing: ESP-NOW bridge,
+      a cheap low-client-count WiFi network, ESP-MESH, ESP-NOW mesh, or
+      Martin Ger's WiFi repeater stack in between. This links to the
+      follow-up transports section; do not commit to one backend yet.
+
 ## P2: M5Stack Core follow-ups
 
+- [ ] **Unify device library usage across boards, including M5Stack.**
+      Built-in IMU, buttons, I2S audio devices, and screens currently have
+      board-specific paths or separate M5Unified/M5GFX wrappers beside the
+      generic device implementations. Provide one device abstraction per
+      peripheral family so the same `setup.cpp` devices work on M5Stack and
+      generic boards, selecting the correct library per board (M5Unified,
+      M5GFX, and the generic IMU/I2S/display libraries) without duplicate
+      drivers. Cover built-in IMU, buttons, I2S devices, and displays, and
+      verify with the compile matrix plus hardware checks.
 - [ ] **Support the M5Stack Fire microphone.** The analog mic on GPIO 34
       works with `analogRead()`, but `M5.Mic` in ADC mode (M5Unified 0.2.29
       and 0.3.1, arduino core 2.0.17) returns a constant value and blocks for
@@ -300,6 +339,106 @@ path. Native Linux host; no WSL, usbipd, or desktop sleep in the loop.
 - **Rough budget:** mini PC (~120-200 EUR), switchable USB hub or relay
   (~40-80 EUR), boards/sensors (~100-150 EUR), logic analyzer (~15-40 EUR),
   router (~30-60 EUR), target rail/fixtures (~20-50 EUR): about 350-550 EUR.
+
+### ESP32 emulator evaluation (CachyOS)
+
+Useful for CI and fast logic checks, not a replacement for the hardware
+testbed. **Chosen path (ADR-023):** build the emulated ESP test environment
+on the Espressif QEMU fork and connect firmware to MQTT through its
+OpenCores Ethernet device. This requires generic Ethernet support across the
+supported ESP hardware platforms. UART stays for logs and control, not as
+the MQTT transport. ESP-NOW bridging is later work.
+
+- **Espressif QEMU fork** (`github.com/espressif/qemu`): models ESP32 and
+  ESP32-S3 with `qemu-system-xtensa`, and ESP32-C3/C6 with
+  `qemu-system-riscv32`. Confirmed working: CPU, flash, UART console, timers,
+  interrupt matrix, GPIO strap, flash MMU, crypto, SD/MMC, TWAI, LEDC (ESP32
+  only), and OpenCores Ethernet. Missing: WiFi, Bluetooth, USB, I2C, I2S,
+  RMT, general SPI, ULP, and the GPIO matrix/IOMUX. OpenCores Ethernet is a
+  host convenience, not a real ESP32 peripheral; ESP-IDF uses it with
+  `CONFIG_ETH_USE_OPENETH`, and IoTempower will wire it into its Ethernet
+  transport. Stock QEMU on CachyOS/Arch does not include these machines;
+  use prebuilt Espressif releases or the AUR `qemu-esp-xtensa-git` package
+  (RISC-V targets may need a source build with
+  `--target-list=riscv32-softmmu`).
+- **Wokwi** (browser): optional student pre-study warm-up only, for learners
+  without hardware. It supports ESP32, S3, C3, C5, C6, and P4 with GPIO,
+  interrupts, I2C, SPI, UART, LEDC/PWM, RMT, ADC, and WiFi, and renders
+  buttons, LEDs, I2C sensors, and an HC-SR04. Limits: no real RF, timing,
+  electrical faults, or USB flashing; not every library or board peripheral
+  (M5Unified/display stacks) is modeled.
+- **Wokwi licensing caveat:** the `wokwi-cli` source is MIT, but the
+  simulator is a hosted service, so installing the binary locally does not
+  avoid the Wokwi Terms of Service. Wokwi grants the service for personal
+  and non-commercial use; the VS Code extension is free for open source
+  projects on GitHub with an OSI-approved license that are not commercialized.
+  Free CI is limited (about 50 simulation minutes per rolling 30 days, 5
+  minutes per session). Do not use Wokwi for mandatory course tests or CI;
+  contact Wokwi before institutional teaching use.
+- **Other options:** Renode has no mature ESP32 support today. Watch the
+  newer Rust `esp-emulator` (S3/RISC-V variants, WiFi/BLE/Ethernet) and
+  Velxio (browser ESP32 emulator with GPIO/I2C/SPI/WiFi), but do not depend
+  on them yet.
+
+Effort and TODO:
+
+- [ ] **Generic Ethernet transport across supported ESP platforms**
+      (~3-5 days): add an optional Ethernet backend behind the existing
+      network transport (WiFi stays the default). Cover ESP32, ESP32-S2/S3,
+      ESP32-C3/C6 where supported (EMAC/RMII PHYs and SPI Ethernet modules
+      such as W5500/W5100), and ESP8266 through supported SPI Ethernet
+      hardware where a library path exists. Add config/board settings,
+      network bring-up, docs, examples, and a compile matrix for every
+      supported ESP board with Ethernet enabled and disabled. Check what can
+      be shared between Arduino-ESP32 `ETH` and ESP-IDF `esp_eth`.
+- [ ] **Wire QEMU OpenCores Ethernet** (~2-3 days): enable and call the
+      ESP-IDF OpenCores MAC/PHY (`CONFIG_ETH_USE_OPENETH`) from the firmware
+      build, attach QEMU user-mode NAT or a tap device, verify DHCP and a
+      direct MQTT connection to a local broker, then publish/subscribe,
+      discovery, and command round trips. Confirm which QEMU targets work
+      (ESP32, ESP32-S3, ESP32-C3, and any C6 support) before promising CI
+      coverage.
+- [ ] **Emulated ESP test runner** (~2-3 days): script that builds or takes
+      a node image per target, launches QEMU with Ethernet and UART log
+      capture, starts a local broker, injects simulated devices, waits for
+      MQTT assertions, and tears down cleanly. Non-interactive with
+      timeouts; usable locally and in CI; document the target matrix and
+      exclusions.
+- [ ] **Virtual devices for emulation** (~1-2 days): simulated
+      sensor/button/output devices at device-manager level, because QEMU
+      does not model GPIO, I2C, or SPI. Assert filters, timing, topic
+      mapping, commands, discovery, and error paths without claiming driver
+      coverage.
+- [ ] **Native C++ unit tests** (~1-2 days): compile filters, device
+      manager, topic naming, and command parsing on the host with small
+      Arduino shims (or a PlatformIO `native` env). This catches logic bugs
+      such as the filter constructor-order bug without hardware or QEMU.
+- [ ] **Keep emulation optional.** Real hardware remains the source of truth
+      for WiFi timing/RF, OTA, GPIO/I2C/SPI electrical behavior, and the M5
+      boards. Revisit `esp-emulator`/Velxio only if QEMU proves insufficient.
+
+### Follow-up transports (later)
+
+Serial MQTT bridge and ESP-NOW are follow-up work; Ethernet is the primary
+emulated test path.
+
+- **Serial MQTT bridge:** optional firmware `serial` transport plus a Python
+  bridge (`iot bridge serial --port /dev/ttyUSB0`, `--tcp` for QEMU) that
+  maps publish/subscribe/incoming commands to the local broker. Useful for
+  tethered nodes and serial bring-up, but not the primary test path. Use
+  length-prefixed or COBS frames and a sync handshake so boot logs do not
+  confuse the bridge.
+- **ESP-NOW gateway (later):** implement ESP-NOW as a transport for nodes
+  and an ESP32 gateway that maps sender MAC to node topic and relays to
+  MQTT. Reuse `lib/esp_dongle` or add a gateway mode. Handle the 250-byte
+  ESP-NOW payload limit with chunking, peer pairing and encryption, and
+  document that OTA over ESP-NOW needs a chunked protocol or stays on WiFi.
+  The gateway is also a practical classroom radio base station when WiFi is
+  congested.
+- **Rough effort (AI-assisted):** generic Ethernet transport ~3-5 days;
+  QEMU OpenCores glue ~2-3 days; emulated runner plus virtual devices
+  ~3-5 days; native C++ tests ~1-2 days. Serial bridge and ESP-NOW gateway
+  are separate follow-ups (ESP-NOW MVP ~4-7 days).
 
 - [x] **Run the M5StickS3 hardware check** in `doc/testing.rst` on the
       connected board: display, IMU, buttons, speaker tones, battery, MQTT,

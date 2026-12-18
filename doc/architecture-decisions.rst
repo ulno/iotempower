@@ -5,6 +5,31 @@ One record per decision, newest first. Status is ``accepted``,
 ``provisional``, or ``open``. A record explains why; the code and the task
 documentation explain how. Add a new record instead of rewriting an old one.
 
+ADR-023: Emulated ESP testing uses the QEMU OpenCores Ethernet path
+------------------------------------------------------------------
+Status: provisional
+Date: 2026-12-18
+Context: Wokwi is a hosted service with personal/non-commercial terms and
+tight CI quotas, so it cannot be a mandatory course or CI dependency.
+Espressif QEMU has no WiFi emulation, but models an OpenCores Ethernet
+controller that ESP-IDF can use for networking.
+Decision: Build the emulated ESP testing environment on the Espressif QEMU
+fork and connect firmware to MQTT through the OpenCores Ethernet device
+instead of WiFi. Add generic Ethernet support across the supported ESP
+hardware platforms (ESP32 family, and ESP8266 where an SPI Ethernet module
+is supported), covering QEMU OpenCores and real Ethernet interfaces or SPI
+Ethernet modules. Use QEMU UART for logs and control only, not as the MQTT
+transport. Ethernet support is optional; WiFi remains the default. Simulate
+sensors and buttons at device-manager level because QEMU does not model
+GPIO, I2C, or SPI. ESP-NOW bridging and a serial MQTT bridge are follow-up
+work. Wokwi remains an optional student pre-study tool.
+Consequences: CI can run ESP firmware with MQTT publish/subscribe over
+emulated Ethernet on QEMU-supported targets. This requires an Ethernet
+transport in the firmware and an OpenCores glue layer using ESP-IDF
+``esp_eth`` with ``CONFIG_ETH_USE_OPENETH``. GPIO/I2C drivers, WiFi timing,
+and OTA behavior still require hardware.
+Related: ``TODO.md`` sections on the ESP32 emulator and follow-up transports.
+
 ADR-022: Export the build for Windows serial flashing
 -----------------------------------------------------
 Status: provisional
