@@ -11,6 +11,97 @@ cleanup and documentation.
 Upstream issues were reviewed on 2026-12-13. Items labeled duplicate are
 skipped; the rest of the open bug reports are below.
 
+## Semester preparation (2027 courses)
+
+Next semester uses IoTempower in Microcontroller Programming and in IT
+Security and Safety and Security. Rank by course risk: broken builds and
+fresh-install failures first, then secure communication and classroom
+operation, then features.
+
+### New course TODOs
+
+- [ ] **Freeze the semester baseline and support matrix.** Pick the exact
+      course boards, OS versions (Linux, Windows 11 WSL, Windows native USB),
+      gateway platform, PlatformIO/library pins, and tested commit. Done when
+      a clean machine installs, compiles, deploys, and publishes MQTT using
+      only the documented path.
+- [ ] **Fresh-install matrix and offline cache.** Validate Linux, Windows 11
+      WSL, Windows native USB, macOS if supported, and the gateway image on
+      clean machines. Cache PlatformIO packages/libraries and Python wheels
+      for classroom or offline use; document recovery.
+- [ ] **Add an `iot doctor` preflight command.** Check PlatformIO, Python
+      packages, serial ports and permissions, download cache, disk space,
+      WiFi/MQTT reachability, firewall/OTA port, time sync, and `system.conf`.
+      Give actionable errors.
+- [ ] **Classroom gateway image, backups, and reset.** Preconfigured gateway
+      with MQTT, web menu, services, backups, one-command reset and restore,
+      and spare SD cards.
+- [ ] **Per-team isolation.** Broker users/ports or topic namespaces,
+      isolated SSID/VLAN or local routers, static leases, no client isolation,
+      2.4 GHz, and a fallback when campus networking blocks multicast or
+      client-to-client traffic.
+- [ ] **Course kit manifest and preflight lab.** Exact boards, sensors,
+      cables, power supplies, spares, and known-good pinouts; one minimal
+      example per board. Keep the board set small.
+- [ ] **Verify `doc/testing.rst` against the scripts.** Check every `iot
+      test` shortcut, board/device list, Docker path, and hardware
+      prerequisite; add expected output and failure explanations.
+- [ ] **Security baseline and threat model.** Document trust boundaries,
+      MQTT auth/ACL/TLS, device identity, certificate provisioning/rotation,
+      adoption trust, OTA key/signing, credential storage in `system.conf` and
+      Windows exports, secret rotation, and audit/logging. State what is not
+      protected.
+- [ ] **Harden the default broker.** Decide whether anonymous access is
+      allowed, add per-team/per-node credentials and ACLs, document TLS and
+      client certificates, and test wrong CA, expired cert, wrong password,
+      and unauthorized topic access.
+- [ ] **Security lab fixtures and guardrails.** Isolated exercise networks,
+      reset scripts, packet/log capture points, sniffing/rogue-node/MITM/
+      replay/tampered-firmware exercises, and an ethics/lab-boundary note:
+      test only the provided network.
+- [ ] **Safety behavior for outputs and power loss.** Define safe
+      actuator/output states on boot, network loss, and config error; watchdog
+      reset reporting; brownout handling; OTA rollback or recovery after power
+      loss during an update. Add tests.
+- [ ] **Security regression tests.** Automate TLS success/failure, CA and
+      hostname validation, ACL enforcement, OTA signature/tamper rejection,
+      unauthorized adoption, and a secret scan of examples and exported
+      builds.
+
+### Ranked order
+
+**Rank 0 - fix first, before course material is final:**
+1. P0 compilation failures, #241 analog filter/precision crash, and #71
+   default `system.conf`.
+2. Choose the course kit/hardware matrix; fix only those boards and devices
+   and set the compile profile.
+3. P1 secure communication review, broker hardening, and the threat model.
+4. Verified quickstart, first-node, adoption/dongle, testing, TLS, and
+   hardware docs; retire remaining CloudCmd mentions.
+
+**Rank 1 - finish before teaching starts:**
+5. Fresh-install matrix, `iot doctor`, `deploy_serial.bat` default, test
+   `deploy.bat`/`flash.bat`, and WSL `.bat` forwarding; evaluate native
+   Windows only if WSL remains unreliable.
+6. Minimal hardware testbed, native C++ tests, and security regression tests.
+7. M5/display/adoption/unified library work only if M5 is in the kit;
+   otherwise defer.
+8. Safety behavior, classroom gateway image, per-team isolation, kit manifest,
+   and spares.
+9. Course examples, troubleshooting guide, and verified testing docs.
+
+**Rank 2 - during semester or as course projects:**
+10. Signed reverse/pull OTA (fits the security course and solves firewall and
+    sleeping-device issues).
+11. QEMU OpenCores Ethernet and virtual devices.
+12. Serial MQTT bridge, ESP-NOW gateway, UI/widget/color/pixel/LED matrix,
+    remaining M5 and I2S docs.
+13. Textual menu cleanup and remaining P3 items that block teaching.
+
+**Rank 3 - after semester:**
+14. Native Windows/Python/uv rewrite, Termux cleanup, broad UI library,
+    Wokwi experiments, and large refactors.
+
 ## P0: failing compilation tests
 
 Found in a `tests/test_compilation.py` run on 2026-12-16 for `m5core_basic`,

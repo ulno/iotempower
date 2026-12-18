@@ -28,14 +28,19 @@ works.
 
 ## Git
 
-- Never run `git commit`, `git commit --amend`, `git rebase`, `git tag`,
-  `git reset`, or `git push` unless the user explicitly asks in this
-  conversation.
-- Leave every change in the working tree for review.
+- Read-only `git` inspection (`status`, `diff`, `log`, `show`, branch
+  listing) is allowed.
+- Only use `git` write commands or `gh` when the user explicitly asks in this
+  conversation. The user commits, branches, tags, pushes, and manages GitHub
+  on their own.
+- Never run `git commit`, `git add`, `git commit --amend`, `git rebase`,
+  `git tag`, `git reset`, `git push`, or `gh` unless explicitly requested.
+- Leave every change in the working tree for the user to review and commit.
 - Never write Git metadata.
-- If a commit is explicitly requested, use `<area>: <imperative summary>` as
-  the subject and explain why in the body. Do not add attribution the
-  repository does not use.
+- If commit message help is requested, provide the text only unless the user
+  asks to run git commands. Use `<area>: <imperative summary>` as the subject
+  and explain why in the body. Do not add attribution the repository does not
+  use.
 
 ## Change discipline
 
@@ -217,7 +222,7 @@ packages.
 - Use the repository's own commands. If a check is missing, add it to the
   repository instead of relying on a one-off shell command.
 - Run `git status --short` and confirm only intended files changed. No
-  generated or private artifacts.
+  generated or private artifacts. Read-only git commands are fine.
 - Report what changed, what you deliberately did not change, and what you
   could not validate. List unrelated issues separately.
 - Do not claim a test passed unless you ran it.
